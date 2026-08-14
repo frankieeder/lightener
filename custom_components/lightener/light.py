@@ -13,6 +13,7 @@ from homeassistant.components.group.light import FORWARDED_ATTRIBUTES, LightGrou
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_TEMP_KELVIN,
+    ATTR_HS_COLOR,
     ATTR_TRANSITION,
     ColorMode,
 )
@@ -271,7 +272,10 @@ class LightenerLight(LightGroup):
                     if brightness is not None:
                         entity_data[ATTR_BRIGHTNESS] = entity_brightness
 
-                    if entity.color_temp_kelvin is not None:
+                    if entity.hs_color is not None:
+                        entity_data.pop(ATTR_COLOR_TEMP_KELVIN, None)
+                        entity_data[ATTR_HS_COLOR] = entity.hs_color
+                    elif entity.color_temp_kelvin is not None:
                         entity_data[ATTR_COLOR_TEMP_KELVIN] = entity.color_temp_kelvin
 
                 # Set the proper entity ID.
@@ -445,6 +449,14 @@ class LightenerControlledLight:
 
         configured_color_temp = config.get("color_temp_kelvin")
         self.color_temp_kelvin = int(configured_color_temp) if configured_color_temp else None
+
+        configured_hue = config.get("hue")
+        configured_saturation = config.get("saturation")
+        self.hs_color = (
+            (float(configured_hue), float(configured_saturation))
+            if configured_hue is not None and configured_saturation is not None
+            else None
+        )
 
     @property
     def type(self) -> str | None:
