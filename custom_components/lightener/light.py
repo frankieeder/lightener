@@ -12,6 +12,7 @@ import voluptuous as vol
 from homeassistant.components.group.light import FORWARDED_ATTRIBUTES, LightGroup
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
+    ATTR_COLOR_TEMP_KELVIN,
     ATTR_TRANSITION,
     ColorMode,
 )
@@ -270,6 +271,9 @@ class LightenerLight(LightGroup):
                     if brightness is not None:
                         entity_data[ATTR_BRIGHTNESS] = entity_brightness
 
+                    if entity.color_temp_kelvin is not None:
+                        entity_data[ATTR_COLOR_TEMP_KELVIN] = entity.color_temp_kelvin
+
                 # Set the proper entity ID.
                 entity_data[ATTR_ENTITY_ID] = entity.entity_id
 
@@ -438,6 +442,9 @@ class LightenerControlledLight:
         self.to_lightener_levels_on_off = create_reverse_brightness_map_on_off(
             self.to_lightener_levels
         )
+
+        configured_color_temp = config.get("color_temp_kelvin")
+        self.color_temp_kelvin = int(configured_color_temp) if configured_color_temp else None
 
     @property
     def type(self) -> str | None:
