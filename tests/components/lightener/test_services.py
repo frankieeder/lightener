@@ -6,6 +6,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.lightener.config_flow import LightenerConfigFlow
 from custom_components.lightener.const import DOMAIN
 from custom_components.lightener.services import SERVICE_SET_ENTITY_CONFIG
 
@@ -15,6 +16,7 @@ async def _setup_entry(hass: HomeAssistant) -> MockConfigEntry:
 
     entry = MockConfigEntry(
         domain=DOMAIN,
+        version=LightenerConfigFlow.VERSION,
         title="Living Room",
         data={
             "friendly_name": "Living Room",
