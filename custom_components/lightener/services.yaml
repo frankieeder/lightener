@@ -1,0 +1,48 @@
+set_entity_config:
+  name: Set entity config
+  description: Replace a controlled light's brightness curve and/or set or clear its hue and saturation in a Lightener config entry.
+  fields:
+    entry_id:
+      name: Config entry
+      description: Lightener config entry that controls the light. Optional when only one entry controls it.
+      required: false
+      selector:
+        config_entry:
+          integration: lightener
+    entity_id:
+      name: Light
+      description: The controlled light to change.
+      required: true
+      selector:
+        entity:
+          domain: light
+    brightness:
+      name: Brightness curve
+      description: Replaces the light's brightness curve. Keys are Lightener levels and values are the light's levels, as strings.
+      required: false
+      example: '{"10": "20", "30": "40"}'
+      selector:
+        object:
+    hue:
+      name: Hue
+      description: Hue in degrees (0-360). Must be given together with saturation.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 360
+    saturation:
+      name: Saturation
+      description: Saturation in percent (0-100). Must be given together with hue.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 100
+    clear_color:
+      name: Clear color
+      description: Remove the hue and saturation from the light.
+      required: false
+      default: false
+      selector:
+        boolean:
