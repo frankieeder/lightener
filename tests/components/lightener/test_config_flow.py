@@ -117,6 +117,58 @@ async def test_options_flow_steps(hass: HomeAssistant) -> None:
     assert entry.options == {}
 
 
+async def test_options_flow_keeps_settings_of_kept_lights(
+    hass: HomeAssistant,
+) -> None:
+    """Saving a brightness step keeps the other settings and drops removed lights."""
+
+    entry = MockConfigEntry(
+        domain="lightener",
+        version=LightenerConfigFlow.VERSION,
+        unique_id=str(uuid4()),
+        data={
+            CONF_FRIENDLY_NAME: "Test Name",
+            CONF_ENTITIES: {
+                "light.test1": {
+                    CONF_BRIGHTNESS: {"10": "20"},
+                    "hue": 120,
+                    "saturation": 50,
+                },
+                "light.test2": {
+                    CONF_BRIGHTNESS: {"30": "40"},
+                    "hue": 200,
+                    "saturation": 10,
+                },
+            },
+        },
+    )
+    entry.add_to_hass(hass)
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={"controlled_entities": ["light.test1"]},
+    )
+    assert result["step_id"] == "light_configuration"
+
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        user_input={"brightness": "50:60"},
+    )
+
+    assert result["type"] == "create_entry"
+    assert entry.data == {
+        CONF_FRIENDLY_NAME: "Test Name",
+        CONF_ENTITIES: {
+            "light.test1": {
+                CONF_BRIGHTNESS: {"50": "60"},
+                "hue": 120,
+                "saturation": 50,
+            }
+        },
+    }
+
+
 async def test_step_lights_no_lightener(hass: HomeAssistant) -> None:
     """Test if the list of lights to select doesn't include the lightener being configured."""
 

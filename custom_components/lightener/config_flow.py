@@ -1,5 +1,6 @@
 """The config flow for Lightener."""
 
+import copy
 import re
 from typing import Any
 
@@ -153,10 +154,18 @@ class LightenerFlow:
             if not controlled_entities:
                 errors["controlled_entities"] = "controlled_entities_empty"
             else:
+                # Lights that stay controlled keep their existing settings (color and
+                # anything else); the following steps only replace what they edit.
+                # Lights that were removed are simply not copied over.
+                previous = (
+                    self.config_entry.data.get(CONF_ENTITIES, {})
+                    if self.config_entry is not None
+                    else {}
+                )
                 entities = self.data[CONF_ENTITIES] = {}
 
                 for entity in controlled_entities:
-                    entities[entity] = {}
+                    entities[entity] = copy.deepcopy(previous.get(entity, {}))
 
                 return await self.async_step_light_configuration()
 
